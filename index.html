@@ -101,7 +101,7 @@ footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
 <dialog id="dlg" aria-labelledby="dT"><div class="dh"><span class="tag" id="dS"></span><h2 id="dT"></h2><p id="dSum"></p><button class="x" id="dX" aria-label="닫기">×</button></div><div class="db" id="dB"></div></dialog>
 <dialog id="reg" aria-labelledby="rT"><div class="dh"><h2 id="rT">도구 등록</h2><button class="x" id="rX" aria-label="닫기">×</button></div><div class="db"><form id="f">
 <label>도구 이름<input id="fN" required maxlength="40"></label>
-<label>만든 교수<input id="fM" required maxlength="20"></label>
+<label>만든 교수<input id="fM" required maxlength="20" placeholder="이름만 적어도 됩니다"></label>
 <label>적용 과정<select id="fC"></select></label>
 <label>상태<select id="fS"><option>시제품</option><option>개발 중</option><option>운영 중</option></select></label>
 <fieldset class="w"><legend>개발에 쓴 AI (여러 개 선택 가능)</legend><div class="ai" id="ak"></div><input id="fAE" maxlength="40" placeholder="기타 AI 이름" hidden aria-label="기타 AI 이름"></fieldset>
@@ -124,8 +124,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ROUTES=['방향전환코스','시가지코스','곡선제동코스','직선제동코스','위험회피코스','슬라롬코스','벨트/운전자세','이론교육'];
 const COURSES=['전체 과정','개인택시양수','택시경력자','택시법정','버스자격','신규버스양성','버스법정','화물자격','화물기본(공군)','소방관','일반교육'];
 const ST={'검토 대기':'s-proto','수정 요청':'s-dev','운영 중':'s-run','시제품':'s-proto','개발 중':'s-dev'};
+const bare=v=>String(v||'').trim().replace(/\s*교수(님)?$/,'').trim();
+const prof=v=>{const b=bare(v);return b?b+' 교수':''};
 const arr=v=>Array.isArray(v)?v.map(String):[];
-const conv=r=>({id:String(r.id),name:r.name||'',maker:r.maker||'',status:r.status||'',courses:arr(r.courses),routes:arr(r.routes),ai:r.ai||'',desc:r.descr||'',feat:arr(r.feat),use:arr(r.use_steps),link:r.link||'',next:r.next_plan||'',caution:r.caution||'',approved:!!r.approved,kind:r.kind,target:r.target_id});
+const conv=r=>({id:String(r.id),name:r.name||'',maker:prof(r.maker),status:r.status||'',courses:arr(r.courses),routes:arr(r.routes),ai:r.ai||'',desc:r.descr||'',feat:arr(r.feat),use:arr(r.use_steps),link:r.link||'',next:r.next_plan||'',caution:r.caution||'',approved:!!r.approved,kind:r.kind,target:r.target_id});
 let ROWS=[],adm=null;
 const all=()=>ROWS.filter(t=>t.approved&&t.kind==='new');
 const pend=()=>ROWS.filter(t=>!t.approved).map(t=>({...t,status:t.kind==='edit'?'수정 요청':'검토 대기',_p:1}));
@@ -157,10 +159,10 @@ ${adm?`<div class="ab">${t._p?'<button type="button" class="ok" id="apv">승인<
 const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 const fixUrl=v=>{v=v.trim().replace(/\s+/g,'');if(!v)return'';if(/^http:\/\//i.test(v))return v;return /^https:\/\//i.test(v)?v:'https://'+v.replace(/^\/+/,'')};
 let editId=null,editCourses=null;
-function form(){return{name:$('fN').value.trim(),maker:$('fM').value.trim(),courses:editId&&editCourses&&editCourses[0]===$('fC').value?editCourses:[$('fC').value],status:$('fS').value,ai:[...document.querySelectorAll('#ak input:checked')].map(i=>i.value==='기타'?$('fAE').value.trim():i.value).filter(Boolean).join(', '),routes:[...document.querySelectorAll('#rk input:checked')].map(i=>i.value==='기타'?$('fE').value.trim():i.value).filter(Boolean),desc:$('fD').value.trim(),feat:lines($('fF').value),use:lines($('fU').value),link:fixUrl($('fL').value)}}
+function form(){return{name:$('fN').value.trim(),maker:prof($('fM').value),courses:editId&&editCourses&&editCourses[0]===$('fC').value?editCourses:[$('fC').value],status:$('fS').value,ai:[...document.querySelectorAll('#ak input:checked')].map(i=>i.value==='기타'?$('fAE').value.trim():i.value).filter(Boolean).join(', '),routes:[...document.querySelectorAll('#rk input:checked')].map(i=>i.value==='기타'?$('fE').value.trim():i.value).filter(Boolean),desc:$('fD').value.trim(),feat:lines($('fF').value),use:lines($('fU').value),link:fixUrl($('fL').value)}}
 function mode(id){editId=id;$('rT').textContent=id?'수정 요청':'도구 등록';$('sb').textContent=id?'수정 요청 보내기':'등록하기';$('msg').textContent=''}
 function setChecks(box,vals,other){let extra=[];box.querySelectorAll('input').forEach(i=>i.checked=false);vals.forEach(v=>{const i=[...box.querySelectorAll('input')].find(x=>x.value===v&&x.value!=='기타');if(i)i.checked=true;else extra.push(v)});const o=box.querySelector('input[value="기타"]');o.checked=extra.length>0;other.value=extra.join(', ');other.hidden=!extra.length}
-function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name;$('fM').value=t.maker;$('fC').value=COURSES.includes(t.courses[0])?t.courses[0]:COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
+function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name;$('fM').value=bare(t.maker);$('fC').value=COURSES.includes(t.courses[0])?t.courses[0]:COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
  setChecks($('ak'),t.ai.split(',').map(x=>x.trim()).filter(x=>x&&x!=='작성 예정'),$('fAE'));setChecks($('rk'),t.routes,$('fE'));
  $('fD').value=t.desc;$('fF').value=t.feat.join('\n');$('fU').value=t.use.join('\n');$('fL').value=t.link;$('reg').showModal()}
 async function load(){try{const d=await api('/tools?select=*&order=created_at.asc');ROWS=(d||[]).map(conv);render()}catch(e){ROWS=[];render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. 새로고침해 주세요.'}}
