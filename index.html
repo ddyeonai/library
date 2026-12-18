@@ -116,8 +116,8 @@ footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
 <script>
 {
 const SB='https://szmlijtzvctclfbwiwxs.supabase.co/rest/v1',KEY='sb_publishable_F0O1d7k-pbXPKJavN8T1iQ_n5zi22Iy';
-const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
-const api=(p,o={})=>fetch(SB+p,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(m||('오류 '+r.status))}return r.status===204?null:r.json().catch(()=>null)});
+const H={apikey:KEY,'Content-Type':'application/json'};
+const api=(p,o={})=>fetch(SB+p,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error((m||'오류')+' / '+r.status)}return r.status===204?null:r.json().catch(()=>null)});
 const rpc=(f,b)=>api('/rpc/'+f,{method:'POST',body:JSON.stringify(b)});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,7 +165,7 @@ function setChecks(box,vals,other){let extra=[];box.querySelectorAll('input').fo
 function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name;$('fM').value=bare(t.maker);$('fC').value=COURSES.includes(t.courses[0])?t.courses[0]:COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
  setChecks($('ak'),t.ai.split(',').map(x=>x.trim()).filter(x=>x&&x!=='작성 예정'),$('fAE'));setChecks($('rk'),t.routes,$('fE'));
  $('fD').value=t.desc;$('fF').value=t.feat.join('\n');$('fU').value=t.use.join('\n');$('fL').value=t.link;$('reg').showModal()}
-async function load(){try{const d=await api('/tools?select=*&order=created_at.asc');ROWS=(d||[]).map(conv);render()}catch(e){ROWS=[];render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. 새로고침해 주세요.'}}
+async function load(){try{const d=await api('/tools?select=*&order=created_at.asc');ROWS=(d||[]).map(conv);render()}catch(e){ROWS=[];render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. ('+(e.message||'연결 실패')+')'}}
 
 $('fC').innerHTML=COURSES.map(c=>`<option>${c}</option>`).join('');
 const AIS=[['Claude','ai/claude.png'],['ChatGPT','ai/chatgpt.png'],['Gemini','ai/gemini.png'],['Copilot','ai/copilot.png'],['TS AI Mate','TS','#003087'],['Perplexity','ai/perplexity.png'],['AI 미사용','–','#8b929a'],['기타','+','#6b7684']];
