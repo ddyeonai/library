@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>체험교육 AI 플랫폼</title>
+<meta name="claude:search" content="교통안전체험교육센터 교수들이 만든 체험교육용 AI 도구를 한곳에 모아 보여주는 목록 페이지. 흰 바탕의 단순한 카드에 도구 이름, 적용 과정, 사용 AI, 특징이 나오고 누르면 상세 설명이 열린다. 과정별 필터와 검색, 새 도구 등록 신청 양식이 있다. AI tool catalog, internal directory.">
+<style>
+@font-face{font-family:KoPubDotum;font-weight:500;font-display:swap;src:local("KoPubWorld돋움체 Medium"),local("KoPubWorldDotum-Medium"),url(/carbti/fonts/KoPubWorld_Dotum_Medium.ttf) format("truetype"),url(https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Medium.otf) format("opentype")}
+@font-face{font-family:KoPubDotum;font-weight:700;font-display:swap;src:local("KoPubWorld돋움체 Bold"),local("KoPubWorldDotum-Bold"),url(/carbti/fonts/KoPubWorld_Dotum_Bold.ttf) format("truetype"),url(https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/fonts/KoPubWorld-Dotum-Bold.otf) format("opentype")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171a);--ink:light-dark(#191f28,#ececef);--soft:light-dark(#6b7684,#9da3ab);--line:light-dark(#e5e8eb,#2e3035);--card:light-dark(#f2f4f6,#222327);--blue:light-dark(#003087,#7ea6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 KoPubDotum,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+.in{max-width:1000px;margin:auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;cursor:pointer;font-weight:700;border:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{border-bottom:1px solid var(--line)}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+.logo{height:44px;width:auto;max-width:70%;display:block}
+:root[data-theme=dark] .logo{background:#fff;border-radius:8px;padding:4px 8px}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{background:#fff;border-radius:8px;padding:4px 8px}}
+.btn{background:var(--blue);color:#fff;padding:0 16px}
+:root .btn{background:#003087}
+h1{font-size:clamp(28px,5vw,36px);font-weight:700;-webkit-text-stroke:.7px currentColor;letter-spacing:-.01em;line-height:1.3;margin:36px 0 6px}
+.lead{margin:0;color:var(--soft)}
+.bar{display:flex;gap:8px;align-items:stretch;margin:24px 0 16px}
+#q{flex:1;min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--card)}
+.dd{position:relative;flex:none}
+#cat{height:100%;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--card);white-space:nowrap}
+#cat[aria-expanded=true] svg{transform:rotate(180deg)}#cat svg{transition:transform .2s}
+.menu{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:220px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px #0002;transform-origin:top;animation:drop .18s ease-out}
+@keyframes drop{from{opacity:0;transform:scaleY(.9) translateY(-4px)}}
+.menu button{display:block;width:100%;text-align:left;background:transparent;padding:0 12px;font-weight:500;border-radius:8px}
+.menu button:hover{background:var(--card)}.menu button[aria-checked=true]{color:var(--blue);font-weight:700;background:var(--card)}
+#cnt{color:var(--soft);font-size:14px;margin:0 0 10px}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
+.st button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);padding:14px 16px;text-align:left;font-weight:500;color:var(--soft);font-size:14px;border:1.5px solid transparent}
+.st b{font-size:28px;font-weight:700;color:var(--ink);line-height:1.15}.st button.wt b{color:light-dark(#a36200,#f0c070)}
+.st button[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
+@media(max-width:560px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.c.pend{border-style:dashed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.c{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--bg);border:1px solid var(--line);padding:20px;font-weight:500;border-radius:14px}
+.c:hover{border-color:var(--soft)}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
+.s-run{background:light-dark(#e3f5e9,#1d3326);color:light-dark(#137a3a,#7fd69c)}.s-proto{background:light-dark(#fff3dc,#3a2f17);color:light-dark(#a36200,#f0c070)}.s-dev{background:light-dark(#e8efff,#1c2740);color:var(--blue)}.s-new{background:var(--card);color:var(--soft)}
+.c h3{font-size:19px;font-weight:700;margin:10px 0 4px;line-height:1.35}
+.c p{margin:0;color:var(--soft);font-size:15px}
+.c dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:16px 0 0;font-size:14px;width:100%;padding-top:14px;border-top:1px solid var(--line)}
+.c dt{color:var(--soft)}.c dd{margin:0}
+.empty{padding:24px;background:var(--card);border-radius:12px;color:var(--soft)}
+dialog{border:0;padding:0;width:min(640px,100% - 24px);max-height:calc(100% - 24px);border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dh{padding:24px 24px 0;position:relative}
+.dh h2{margin:10px 0 4px;font-size:24px;font-weight:700;line-height:1.3}.dh p{margin:0;color:var(--soft)}
+.x{position:absolute;right:12px;top:12px;width:44px;background:transparent;color:var(--soft);font-size:24px;font-weight:500}
+.db{padding:20px 24px 26px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.meta div{background:var(--bg);padding:10px 14px}.meta span{display:block;font-size:13px;color:var(--soft)}.meta b{font-size:15px;font-weight:700}
+.db h3{font-size:16px;font-weight:700;margin:20px 0 6px}
+.db ul,.db ol{margin:0;padding-left:1.2em}.db li{margin:2px 0}.db p{font-size:16px}
+.open{display:flex;justify-content:center;align-items:center;min-height:50px;background:#003087;color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-top:22px}
+.warn{font-size:14px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+main{padding-bottom:56px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}.w{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-size:14px;color:var(--soft);margin-bottom:6px;padding:0}
+.ai{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ai label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:14px;cursor:pointer;text-align:center;position:relative}
+.ai input{position:absolute;opacity:0;width:1px;height:1px}
+.ai img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff}
+.ai i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff}
+.ai label:has(input:checked){border-color:#003087;background:light-dark(#eef3fb,#1c2740);box-shadow:inset 0 0 0 1px #003087}
+.ai label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:560px){.ai{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ck{display:flex;flex-wrap:wrap;gap:6px}.ck label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:15px;cursor:pointer}.ck input{min-height:0;width:16px;height:16px;margin:0;accent-color:#003087}.ck label:has(input:checked){border-color:#003087;background:light-dark(#eef3fb,#1c2740)}
+input,select,textarea{min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.fb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.fb button{padding:0 18px;background:var(--card)}.fb button.m{background:#003087;color:#fff}
+#msg{grid-column:1/-1;margin:0;min-height:22px;font-size:14px;color:var(--blue)}
+footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
+@media(max-width:560px){form,.meta{grid-template-columns:1fr}}
+</style>
+<header><div class="in"><img src="logo.png" alt="한국교통안전공단 상주교통안전체험교육센터" class="logo"><button class="btn" id="toReg">도구 등록</button></div></header>
+<main class="in" id="list">
+<h1>AI 체험교육 라이브러리</h1>
+<div class="st" id="st" role="group" aria-label="도구 현황"></div>
+<div class="bar"><div class="dd"><button type="button" id="cat" aria-haspopup="true" aria-expanded="false" aria-controls="chips"><span id="catL">전체 코스</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><div class="menu" id="chips" role="menu" hidden></div></div><input id="q" type="search" placeholder="도구 검색" aria-label="검색"></div>
+<p id="cnt"></p>
+<div class="grid" id="grid"></div><p class="empty" id="none" hidden>조건에 맞는 도구가 없습니다.</p>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><div class="dh"><span class="tag" id="dS"></span><h2 id="dT"></h2><p id="dSum"></p><button class="x" id="dX" aria-label="닫기">×</button></div><div class="db" id="dB"></div></dialog>
+<dialog id="reg" aria-labelledby="rT"><div class="dh"><h2 id="rT">도구 등록</h2><button class="x" id="rX" aria-label="닫기">×</button></div><div class="db"><form id="f">
+<label>도구 이름<input id="fN" required maxlength="40"></label>
+<label>만든 교수<input id="fM" required maxlength="20"></label>
+<label>적용 과정<select id="fC"></select></label>
+<label>상태<select id="fS"><option>시제품</option><option>개발 중</option><option>운영 중</option></select></label>
+<fieldset class="w"><legend>개발에 쓴 AI (여러 개 선택 가능)</legend><div class="ai" id="ak"></div><input id="fAE" maxlength="40" placeholder="기타 AI 이름" hidden aria-label="기타 AI 이름"></fieldset>
+<fieldset class="w" id="fR"><legend>적용 체험 코스 (여러 개 선택 가능)</legend><div class="ck" id="rk"></div><input id="fE" maxlength="40" placeholder="기타 코스 이름" hidden aria-label="기타 코스 이름"></fieldset>
+<label class="w">한 줄 소개<input id="fD" required maxlength="80"></label>
+<label class="w">특징<textarea id="fF"></textarea></label>
+<label class="w">사용 방법<textarea id="fU"></textarea></label>
+<label class="w">바로가기 주소<input id="fL" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="예: ddyeonai.github.io/carbti"></label>
+<div class="fb"><button class="m" type="submit" id="sb">미리보기 추가</button><button type="button" id="cp">신청서 복사</button><button type="button" id="clr">비우기</button></div>
+<p id="msg" role="status"></p>
+</form></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROUTES=['방향전환코스','시가지코스','곡선제동코스','직선제동코스','위험회피코스','슬라롬코스','벨트/운전자세','이론교육'];
+const COURSES=['전체 과정','개인택시양수','택시경력자','택시법정','버스자격','신규버스양성','버스법정','화물자격','화물기본(공군)','소방관','일반교육'];
+const ST={'검토 대기':'s-proto','운영 중':'s-run','시제품':'s-proto','개발 중':'s-dev','미리보기':'s-new'};
+const ICONS={hazard:['#0a3d91','<path d="M6 30h28v-14l-4-6H10l-4 6z M10 30v4 M30 30v4 M6 18h28" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="31" cy="9" r="6" fill="#ffc21a"/>'],
+ carbti:['#ffc21a','<rect x="8" y="6" width="24" height="28" rx="3" stroke="#121519" stroke-width="3" fill="none"/><path d="M13 15h14 M13 21h14 M13 27h8" stroke="#121519" stroke-width="3"/>'],
+ user:['#5c1f68','<path d="M20 8v24 M8 20h24" stroke="#fff" stroke-width="4"/>']};
+let BASE=[];
+let mine=[];try{mine=JSON.parse(localStorage.getItem('tsai-mine')||'[]')}catch(e){}
+const all=()=>[...BASE.filter(t=>!t.pending),...mine];
+const pend=()=>BASE.filter(t=>t.pending);
+let sf='all';
+const SF={all:['등록된 도구',t=>true],run:['운영 중',t=>t.status==='운영 중'],dev:['개발·시제품',t=>t.status==='개발 중'||t.status==='시제품'],wait:['검토 대기',null]};
+function stats(){const a=BASE.filter(t=>!t.pending);$('st').innerHTML=Object.entries(SF).map(([k,[n,f]])=>`<button type="button" data-s="${k}" class="${k==='wait'?'wt':''}" aria-pressed="${k===sf}"><b>${k==='wait'?pend().length:a.filter(f).length}</b>${n}</button>`).join('')}
+let filt='전부',q='';
+
+const rt=t=>t.routes||[];
+function chips(){const used=['전부',...ROUTES,'기타'];$('catL').textContent=filt==='전부'?'전체 코스':filt;
+ $('chips').innerHTML=used.map(c=>`<button type="button" role="menuitemradio" data-c="${esc(c)}" aria-checked="${c===filt}">${c==='전부'?'전체 코스':esc(c)}</button>`).join('')}
+function menu(o){$('chips').hidden=!o;$('cat').setAttribute('aria-expanded',o);if(o)($('chips').querySelector('[aria-checked=true]')||$('chips').firstChild).focus()}
+function card(t){return `<button class="c${t._p?' pend':''}" data-id="${esc(t.id)}"><span class="tag ${ST[t.status]||'s-new'}">${esc(t.status)}</span>
+<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><dl><dt>적용 코스</dt><dd>${esc(rt(t).join(', ')||'-')}</dd><dt>사용 AI</dt><dd>${esc(t.ai||'작성 예정')}</dd><dt>특징</dt><dd>${esc((t.feat[0]||'-'))}</dd><dt>만든 이</dt><dd>${esc(t.maker)}</dd></dl></button>`}
+function render(){const k=q.trim().toLowerCase();const src=sf==='wait'?pend().map(t=>({...t,status:'검토 대기',_p:1})):all().filter(SF[sf][1]);const list=src.filter(t=>(filt==='전부'||rt(t).includes('전체 코스')||(filt==='기타'?rt(t).some(r=>!ROUTES.includes(r)&&r!=='전체 코스'):rt(t).includes(filt)))&&(!k||[t.name,t.ai,t.desc,t.maker,...rt(t),...t.feat].join(' ').toLowerCase().includes(k)));
+ $('grid').innerHTML=list.map(card).join('');$('none').hidden=list.length>0;$('cnt').textContent=list.length+'개';chips();stats()}
+const li=a=>a.length?a.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>작성 예정</li>';
+function open(id){const p=pend().find(x=>x.id===id);const t=p?{...p,status:'검토 대기'}:all().find(x=>x.id===id);if(!t)return;$('dS').className='tag '+(ST[t.status]||'s-new');$('dS').textContent=t.status;$('dT').textContent=t.name;$('dSum').textContent=t.desc;
+ const ok=/^https:\/\//.test(t.link||'');
+ $('dB').innerHTML=`<div class="meta"><div><span>적용 과정</span><b>${esc(t.courses.join(', '))}</b></div><div><span>적용 코스</span><b>${esc(rt(t).join(', ')||'작성 예정')}</b></div><div><span>사용 AI</span><b>${esc(t.ai||'작성 예정')}</b></div><div><span>만든 이</span><b>${esc(t.maker)}</b></div></div>
+<h3>특징</h3><ul>${li(t.feat)}</ul><h3>사용 방법</h3><ol>${li(t.use)}</ol>${t.next?`<h3>다음 계획</h3><p style="margin:0">${esc(t.next)}</p>`:''}${t.caution?`<h3>유의사항</h3><p style="margin:0">${esc(t.caution)}</p>`:''}
+${ok?`<a class="open" href="${esc(t.link)}" target="_blank" rel="noopener">도구 열기</a><p class="warn">${esc(t.link)}</p>`:'<p class="warn">바로가기 주소가 아직 없습니다.</p>'}
+${t.mine?'':`<p><button type="button" id="ed" style="background:var(--card);padding:0 18px;margin-top:12px;width:100%">수정 요청</button></p>`}${t.mine?`<p><button type="button" id="del" style="border:1.5px solid var(--line);background:transparent;padding:0 16px;margin-top:12px">이 미리보기 삭제</button></p>`:''}`;
+ const ed=$('ed');if(ed)ed.onclick=()=>{$('dlg').close();edit(t)};
+ const d=$('del');if(d)d.onclick=()=>{mine=mine.filter(x=>x.id!==id);save();$('dlg').close();render()};
+ $('dlg').showModal()}
+function save(){try{localStorage.setItem('tsai-mine',JSON.stringify(mine))}catch(e){}}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const fixUrl=v=>{v=v.trim().replace(/\s+/g,'');if(!v)return'';if(/^http:\/\//i.test(v))return v;return /^https:\/\//i.test(v)?v:'https://'+v.replace(/^\/+/,'')};
+function form(){return{name:$('fN').value.trim(),maker:$('fM').value.trim(),courses:editId&&editCourses&&editCourses[0]===$('fC').value?editCourses:[$('fC').value],status:$('fS').value,ai:[...document.querySelectorAll('#ak input:checked')].map(i=>i.value==='기타'?$('fAE').value.trim():i.value).filter(Boolean).join(', '),routes:[...document.querySelectorAll('#rk input:checked')].map(i=>i.value==='기타'?$('fE').value.trim():i.value).filter(Boolean),desc:$('fD').value.trim(),feat:lines($('fF').value),use:lines($('fU').value),link:fixUrl($('fL').value)}}
+let editId=null,editCourses=null;
+function mode(id){editId=id;$('rT').textContent=id?'수정 요청':'도구 등록';$('sb').hidden=!!id;$('cp').textContent=id?'수정 요청서 복사':'신청서 복사';$('msg').textContent=id?'고칠 내용을 바꾼 뒤 수정 요청서를 복사해 담당 교수에게 보내 주세요.':''}
+function setChecks(box,vals,other,known){let extra=[];box.querySelectorAll('input').forEach(i=>i.checked=false);vals.forEach(v=>{const i=[...box.querySelectorAll('input')].find(x=>x.value===v&&x.value!=='기타');if(i)i.checked=true;else extra.push(v)});const o=box.querySelector('input[value="기타"]');o.checked=extra.length>0;other.value=extra.join(', ');other.hidden=!extra.length}
+function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name||'';$('fM').value=t.maker||'';$('fC').value=(t.courses||[])[0]||COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
+ setChecks($('ak'),(t.ai||'').split(',').map(x=>x.trim()).filter(x=>x&&x!=='작성 예정'),$('fAE'));setChecks($('rk'),t.routes||[],$('fE'));
+ $('fD').value=t.desc||'';$('fF').value=(t.feat||[]).join('\n');$('fU').value=(t.use||[]).join('\n');$('fL').value=t.link||'';$('reg').showModal()}
+function entry(t){const o={...(editId?{}:{pending:true}),id:editId||'t'+Date.now().toString(36),name:t.name,maker:t.maker,status:t.status,courses:t.courses,routes:t.routes,ai:t.ai,desc:t.desc,feat:t.feat,use:t.use,link:t.link};return JSON.stringify(o)}
+function sheet(t){return[editId?'[체험교육 AI 플랫폼 수정 요청]':'[체험교육 AI 플랫폼 등록 신청]',`도구 이름: ${t.name}`,`만든 교수: ${t.maker}`,`적용 과정: ${t.courses.join(', ')}`,`적용 체험 코스: ${t.routes.join(', ')}`,`상태: ${t.status}`,`사용 AI: ${t.ai}`,`한 줄 소개: ${t.desc}`,'특징:',...t.feat.map(x=>'- '+x),'사용 방법:',...t.use.map((x,i)=>`${i+1}. ${x}`),`바로가기: ${t.link}`,'',editId?`[tools.json에서 "id": "${editId}" 인 도구를 이 줄로 바꾸기]`:'[tools.json에 붙여 넣을 줄]',entry(t)+','].join('\n')}
+
+$('fC').innerHTML=COURSES.map(c=>`<option>${c}</option>`).join('');
+const AIS=[['Claude','ai/claude.png'],['ChatGPT','ai/chatgpt.png'],['Gemini','ai/gemini.png'],['Copilot','ai/copilot.png'],['TS AI Mate','TS','#003087'],['Perplexity','ai/perplexity.png'],['AI 미사용','–','#8b929a'],['기타','+','#6b7684']];
+$('ak').innerHTML=AIS.map(([n,m,c])=>`<label><input type="checkbox" value="${n}">${c?`<i style="background:${c}">${m}</i>`:`<img src="${m}" alt="" width="34" height="34">`}${n}</label>`).join('');
+$('ak').onchange=e=>{const t=e.target,none=document.querySelector('#ak input[value="AI 미사용"]');if(t.checked){if(t===none)$('ak').querySelectorAll('input').forEach(i=>{if(i!==none)i.checked=false});else none.checked=false}const o=document.querySelector('#ak input[value="기타"]').checked;$('fAE').hidden=!o;if(o&&t.value==='기타')$('fAE').focus()};
+$('rk').innerHTML=[...ROUTES,'기타'].map(r=>`<label><input type="checkbox" value="${r}">${r}</label>`).join('');
+$('rk').onchange=()=>{const o=document.querySelector('#rk input[value="기타"]').checked;$('fE').hidden=!o;if(o)$('fE').focus()};
+$('st').onclick=e=>{const b=e.target.closest('button');if(b){sf=b.dataset.s;render()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.dataset.c;render();menu(false);$('cat').focus()}};
+$('cat').onclick=()=>menu($('chips').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chips').hidden){menu(false);$('cat').focus()}});
+$('q').oninput=e=>{q=e.target.value;render()};
+$('grid').onclick=e=>{const c=e.target.closest('.c');if(c)open(c.dataset.id)};
+$('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('toReg').onclick=()=>{if(editId){$('f').reset();$('fE').hidden=$('fAE').hidden=true}mode(null);$('reg').showModal()};$('rX').onclick=()=>$('reg').close();$('reg').onclick=e=>{if(e.target===$('reg'))$('reg').close()};
+$('f').onsubmit=e=>{e.preventDefault();const t={...form(),id:'u'+Date.now(),ico:'user',mine:true,status:'미리보기'};mine.push(t);save();filt='전부';render();$('reg').close();$('list').scrollIntoView({behavior:'smooth'})};
+$('cp').onclick=async()=>{const t=form();if(!t.name||!t.maker||!t.desc){$('msg').textContent='도구 이름, 만든 교수, 한 줄 소개를 먼저 채워 주세요.';return}
+ try{await navigator.clipboard.writeText(sheet(t));$('msg').textContent='등록 신청서를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.'}catch(err){$('msg').textContent='이 환경에서는 복사할 수 없습니다.'}};
+$('clr').onclick=()=>{$('f').reset();$('fE').hidden=true;$('fAE').hidden=true;$('msg').textContent=''};
+$('cnt').textContent='불러오는 중…';
+fetch('tools.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{BASE=Array.isArray(d)?d:[];render()}).catch(()=>{render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. 새로고침해 주세요.'});
+}
+</script>
+</body></html>
