@@ -82,6 +82,9 @@ textarea{min-height:90px;resize:vertical}
 .fb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .fb button{padding:0 18px;background:var(--card)}.fb button.m{background:#003087;color:#fff}
 #msg{grid-column:1/-1;margin:0;min-height:22px;font-size:14px;color:var(--blue)}
+.adm{margin:40px 0 0;text-align:right}.adm button{background:none;color:var(--soft);font-weight:500;font-size:14px;min-height:36px;padding:0 4px;text-decoration:underline}
+#aF{grid-template-columns:1fr}#aM{margin:0;font-size:14px;color:var(--blue)}
+.ab{display:flex;gap:8px;margin-top:12px}.ab button{flex:1;padding:0 16px}.ab .ok{background:#003087;color:#fff}.ab .no{background:light-dark(#fdecec,#3a1d1d);color:light-dark(#b42318,#ff8a80)}
 footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
 @media(max-width:560px){form,.meta{grid-template-columns:1fr}}
 </style>
@@ -92,7 +95,9 @@ footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
 <div class="bar"><div class="dd"><button type="button" id="cat" aria-haspopup="true" aria-expanded="false" aria-controls="chips"><span id="catL">전체 코스</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><div class="menu" id="chips" role="menu" hidden></div></div><input id="q" type="search" placeholder="도구 검색" aria-label="검색"></div>
 <p id="cnt"></p>
 <div class="grid" id="grid"></div><p class="empty" id="none" hidden>조건에 맞는 도구가 없습니다.</p>
+<p class="adm"><button type="button" id="admB">관리자</button></p>
 </main>
+<dialog id="admD" aria-labelledby="aT"><div class="dh"><h2 id="aT">관리자</h2><button class="x" id="aX" aria-label="닫기">×</button></div><div class="db"><form id="aF"><label class="w">관리자 비밀번호<input id="aP" type="password" autocomplete="current-password" required></label><div class="fb"><button class="m" type="submit">확인</button></div><p id="aM" role="status"></p></form></div></dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="dh"><span class="tag" id="dS"></span><h2 id="dT"></h2><p id="dSum"></p><button class="x" id="dX" aria-label="닫기">×</button></div><div class="db" id="dB"></div></dialog>
 <dialog id="reg" aria-labelledby="rT"><div class="dh"><h2 id="rT">도구 등록</h2><button class="x" id="rX" aria-label="닫기">×</button></div><div class="db"><form id="f">
 <label>도구 이름<input id="fN" required maxlength="40"></label>
@@ -105,58 +110,60 @@ footer{color:var(--soft);font-size:13px;padding-block:20px 36px}
 <label class="w">특징<textarea id="fF"></textarea></label>
 <label class="w">사용 방법<textarea id="fU"></textarea></label>
 <label class="w">바로가기 주소<input id="fL" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="예: ddyeonai.github.io/carbti"></label>
-<div class="fb"><button class="m" type="submit" id="sb">미리보기 추가</button><button type="button" id="cp">신청서 복사</button><button type="button" id="clr">비우기</button></div>
+<div class="fb"><button class="m" type="submit" id="sb">등록하기</button><button type="button" id="clr">비우기</button></div>
 <p id="msg" role="status"></p>
 </form></div></dialog>
 <script>
 {
+const SB='https://szmlijtzvctclfbwiwxs.supabase.co/rest/v1',KEY='sb_publishable_F0O1d7k-pbXPKJavN8T1iQ_n5zi22Iy';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const api=(p,o={})=>fetch(SB+p,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(m||('오류 '+r.status))}return r.status===204?null:r.json().catch(()=>null)});
+const rpc=(f,b)=>api('/rpc/'+f,{method:'POST',body:JSON.stringify(b)});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROUTES=['방향전환코스','시가지코스','곡선제동코스','직선제동코스','위험회피코스','슬라롬코스','벨트/운전자세','이론교육'];
 const COURSES=['전체 과정','개인택시양수','택시경력자','택시법정','버스자격','신규버스양성','버스법정','화물자격','화물기본(공군)','소방관','일반교육'];
-const ST={'검토 대기':'s-proto','운영 중':'s-run','시제품':'s-proto','개발 중':'s-dev','미리보기':'s-new'};
-const ICONS={hazard:['#0a3d91','<path d="M6 30h28v-14l-4-6H10l-4 6z M10 30v4 M30 30v4 M6 18h28" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="31" cy="9" r="6" fill="#ffc21a"/>'],
- carbti:['#ffc21a','<rect x="8" y="6" width="24" height="28" rx="3" stroke="#121519" stroke-width="3" fill="none"/><path d="M13 15h14 M13 21h14 M13 27h8" stroke="#121519" stroke-width="3"/>'],
- user:['#5c1f68','<path d="M20 8v24 M8 20h24" stroke="#fff" stroke-width="4"/>']};
-let BASE=[];
-let mine=[];try{mine=JSON.parse(localStorage.getItem('tsai-mine')||'[]')}catch(e){}
-const all=()=>[...BASE.filter(t=>!t.pending),...mine];
-const pend=()=>BASE.filter(t=>t.pending);
+const ST={'검토 대기':'s-proto','수정 요청':'s-dev','운영 중':'s-run','시제품':'s-proto','개발 중':'s-dev'};
+const arr=v=>Array.isArray(v)?v.map(String):[];
+const conv=r=>({id:String(r.id),name:r.name||'',maker:r.maker||'',status:r.status||'',courses:arr(r.courses),routes:arr(r.routes),ai:r.ai||'',desc:r.descr||'',feat:arr(r.feat),use:arr(r.use_steps),link:r.link||'',next:r.next_plan||'',caution:r.caution||'',approved:!!r.approved,kind:r.kind,target:r.target_id});
+let ROWS=[],adm=null;
+const all=()=>ROWS.filter(t=>t.approved&&t.kind==='new');
+const pend=()=>ROWS.filter(t=>!t.approved).map(t=>({...t,status:t.kind==='edit'?'수정 요청':'검토 대기',_p:1}));
 let sf='all';
 const SF={all:['등록된 도구',t=>true],run:['운영 중',t=>t.status==='운영 중'],dev:['개발·시제품',t=>t.status==='개발 중'||t.status==='시제품'],wait:['검토 대기',null]};
-function stats(){const a=BASE.filter(t=>!t.pending);$('st').innerHTML=Object.entries(SF).map(([k,[n,f]])=>`<button type="button" data-s="${k}" class="${k==='wait'?'wt':''}" aria-pressed="${k===sf}"><b>${k==='wait'?pend().length:a.filter(f).length}</b>${n}</button>`).join('')}
+function stats(){const a=all();$('st').innerHTML=Object.entries(SF).map(([k,[n,f]])=>`<button type="button" data-s="${k}" class="${k==='wait'?'wt':''}" aria-pressed="${k===sf}"><b>${k==='wait'?pend().length:a.filter(f).length}</b>${n}</button>`).join('')}
 let filt='전부',q='';
-
 const rt=t=>t.routes||[];
 function chips(){const used=['전부',...ROUTES,'기타'];$('catL').textContent=filt==='전부'?'전체 코스':filt;
  $('chips').innerHTML=used.map(c=>`<button type="button" role="menuitemradio" data-c="${esc(c)}" aria-checked="${c===filt}">${c==='전부'?'전체 코스':esc(c)}</button>`).join('')}
 function menu(o){$('chips').hidden=!o;$('cat').setAttribute('aria-expanded',o);if(o)($('chips').querySelector('[aria-checked=true]')||$('chips').firstChild).focus()}
 function card(t){return `<button class="c${t._p?' pend':''}" data-id="${esc(t.id)}"><span class="tag ${ST[t.status]||'s-new'}">${esc(t.status)}</span>
-<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><dl><dt>적용 코스</dt><dd>${esc(rt(t).join(', ')||'-')}</dd><dt>사용 AI</dt><dd>${esc(t.ai||'작성 예정')}</dd><dt>특징</dt><dd>${esc((t.feat[0]||'-'))}</dd><dt>만든 이</dt><dd>${esc(t.maker)}</dd></dl></button>`}
-function render(){const k=q.trim().toLowerCase();const src=sf==='wait'?pend().map(t=>({...t,status:'검토 대기',_p:1})):all().filter(SF[sf][1]);const list=src.filter(t=>(filt==='전부'||rt(t).includes('전체 코스')||(filt==='기타'?rt(t).some(r=>!ROUTES.includes(r)&&r!=='전체 코스'):rt(t).includes(filt)))&&(!k||[t.name,t.ai,t.desc,t.maker,...rt(t),...t.feat].join(' ').toLowerCase().includes(k)));
+<h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><dl><dt>적용 코스</dt><dd>${esc(rt(t).join(', ')||'-')}</dd><dt>사용 AI</dt><dd>${esc(t.ai||'작성 예정')}</dd><dt>특징</dt><dd>${esc(t.feat[0]||'-')}</dd><dt>만든 이</dt><dd>${esc(t.maker)}</dd></dl></button>`}
+function render(){const k=q.trim().toLowerCase();const src=sf==='wait'?pend():all().filter(SF[sf][1]);const list=src.filter(t=>(filt==='전부'||rt(t).includes('전체 코스')||(filt==='기타'?rt(t).some(r=>!ROUTES.includes(r)&&r!=='전체 코스'):rt(t).includes(filt)))&&(!k||[t.name,t.ai,t.desc,t.maker,...rt(t),...t.feat].join(' ').toLowerCase().includes(k)));
  $('grid').innerHTML=list.map(card).join('');$('none').hidden=list.length>0;$('cnt').textContent=list.length+'개';chips();stats()}
 const li=a=>a.length?a.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>작성 예정</li>';
-function open(id){const p=pend().find(x=>x.id===id);const t=p?{...p,status:'검토 대기'}:all().find(x=>x.id===id);if(!t)return;$('dS').className='tag '+(ST[t.status]||'s-new');$('dS').textContent=t.status;$('dT').textContent=t.name;$('dSum').textContent=t.desc;
- const ok=/^https:\/\//.test(t.link||'');
- $('dB').innerHTML=`<div class="meta"><div><span>적용 과정</span><b>${esc(t.courses.join(', '))}</b></div><div><span>적용 코스</span><b>${esc(rt(t).join(', ')||'작성 예정')}</b></div><div><span>사용 AI</span><b>${esc(t.ai||'작성 예정')}</b></div><div><span>만든 이</span><b>${esc(t.maker)}</b></div></div>
+function open(id){const t=[...pend(),...all()].find(x=>x.id===id);if(!t)return;$('dS').className='tag '+(ST[t.status]||'s-new');$('dS').textContent=t.status;$('dT').textContent=t.name;$('dSum').textContent=t.desc;
+ const ok=/^https?:\/\//.test(t.link||'');const orig=t.kind==='edit'?all().find(x=>x.id===t.target):null;
+ $('dB').innerHTML=`${t.kind==='edit'?`<p class="warn" style="margin:0 0 12px">'${esc(orig?orig.name:'삭제된 도구')}'에 대한 수정 요청입니다. 승인하면 원래 내용이 이 내용으로 바뀝니다.</p>`:''}<div class="meta"><div><span>적용 과정</span><b>${esc(t.courses.join(', ')||'-')}</b></div><div><span>적용 코스</span><b>${esc(rt(t).join(', ')||'작성 예정')}</b></div><div><span>사용 AI</span><b>${esc(t.ai||'작성 예정')}</b></div><div><span>만든 이</span><b>${esc(t.maker)}</b></div></div>
 <h3>특징</h3><ul>${li(t.feat)}</ul><h3>사용 방법</h3><ol>${li(t.use)}</ol>${t.next?`<h3>다음 계획</h3><p style="margin:0">${esc(t.next)}</p>`:''}${t.caution?`<h3>유의사항</h3><p style="margin:0">${esc(t.caution)}</p>`:''}
 ${ok?`<a class="open" href="${esc(t.link)}" target="_blank" rel="noopener">도구 열기</a><p class="warn">${esc(t.link)}</p>`:'<p class="warn">바로가기 주소가 아직 없습니다.</p>'}
-${t.mine?'':`<p><button type="button" id="ed" style="background:var(--card);padding:0 18px;margin-top:12px;width:100%">수정 요청</button></p>`}${t.mine?`<p><button type="button" id="del" style="border:1.5px solid var(--line);background:transparent;padding:0 16px;margin-top:12px">이 미리보기 삭제</button></p>`:''}`;
+${t._p?'':`<p><button type="button" id="ed" style="background:var(--card);padding:0 18px;margin-top:12px;width:100%">수정 요청</button></p>`}
+${adm?`<div class="ab">${t._p?'<button type="button" class="ok" id="apv">승인</button>':''}<button type="button" class="no" id="rm">${t._p?'반려(삭제)':'삭제'}</button></div><p class="warn" id="am"></p>`:''}`;
  const ed=$('ed');if(ed)ed.onclick=()=>{$('dlg').close();edit(t)};
- const d=$('del');if(d)d.onclick=()=>{mine=mine.filter(x=>x.id!==id);save();$('dlg').close();render()};
+ const act=async(f,msg)=>{$('am').textContent='처리 중…';try{await rpc(f,{p:adm,tid:t.id});$('dlg').close();await load()}catch(e){$('am').textContent=msg+' '+e.message}};
+ if($('apv'))$('apv').onclick=()=>act('admin_approve','승인하지 못했습니다.');
+ if($('rm'))$('rm').onclick=()=>{if($('rm').dataset.c){act('admin_delete','삭제하지 못했습니다.')}else{$('rm').dataset.c=1;$('rm').textContent='한 번 더 누르면 삭제됩니다'}};
  $('dlg').showModal()}
-function save(){try{localStorage.setItem('tsai-mine',JSON.stringify(mine))}catch(e){}}
 const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 const fixUrl=v=>{v=v.trim().replace(/\s+/g,'');if(!v)return'';if(/^http:\/\//i.test(v))return v;return /^https:\/\//i.test(v)?v:'https://'+v.replace(/^\/+/,'')};
-function form(){return{name:$('fN').value.trim(),maker:$('fM').value.trim(),courses:editId&&editCourses&&editCourses[0]===$('fC').value?editCourses:[$('fC').value],status:$('fS').value,ai:[...document.querySelectorAll('#ak input:checked')].map(i=>i.value==='기타'?$('fAE').value.trim():i.value).filter(Boolean).join(', '),routes:[...document.querySelectorAll('#rk input:checked')].map(i=>i.value==='기타'?$('fE').value.trim():i.value).filter(Boolean),desc:$('fD').value.trim(),feat:lines($('fF').value),use:lines($('fU').value),link:fixUrl($('fL').value)}}
 let editId=null,editCourses=null;
-function mode(id){editId=id;$('rT').textContent=id?'수정 요청':'도구 등록';$('sb').hidden=!!id;$('cp').textContent=id?'수정 요청서 복사':'신청서 복사';$('msg').textContent=id?'고칠 내용을 바꾼 뒤 수정 요청서를 복사해 담당 교수에게 보내 주세요.':''}
-function setChecks(box,vals,other,known){let extra=[];box.querySelectorAll('input').forEach(i=>i.checked=false);vals.forEach(v=>{const i=[...box.querySelectorAll('input')].find(x=>x.value===v&&x.value!=='기타');if(i)i.checked=true;else extra.push(v)});const o=box.querySelector('input[value="기타"]');o.checked=extra.length>0;other.value=extra.join(', ');other.hidden=!extra.length}
-function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name||'';$('fM').value=t.maker||'';$('fC').value=(t.courses||[])[0]||COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
- setChecks($('ak'),(t.ai||'').split(',').map(x=>x.trim()).filter(x=>x&&x!=='작성 예정'),$('fAE'));setChecks($('rk'),t.routes||[],$('fE'));
- $('fD').value=t.desc||'';$('fF').value=(t.feat||[]).join('\n');$('fU').value=(t.use||[]).join('\n');$('fL').value=t.link||'';$('reg').showModal()}
-function entry(t){const o={...(editId?{}:{pending:true}),id:editId||'t'+Date.now().toString(36),name:t.name,maker:t.maker,status:t.status,courses:t.courses,routes:t.routes,ai:t.ai,desc:t.desc,feat:t.feat,use:t.use,link:t.link};return JSON.stringify(o)}
-function sheet(t){return[editId?'[체험교육 AI 플랫폼 수정 요청]':'[체험교육 AI 플랫폼 등록 신청]',`도구 이름: ${t.name}`,`만든 교수: ${t.maker}`,`적용 과정: ${t.courses.join(', ')}`,`적용 체험 코스: ${t.routes.join(', ')}`,`상태: ${t.status}`,`사용 AI: ${t.ai}`,`한 줄 소개: ${t.desc}`,'특징:',...t.feat.map(x=>'- '+x),'사용 방법:',...t.use.map((x,i)=>`${i+1}. ${x}`),`바로가기: ${t.link}`,'',editId?`[tools.json에서 "id": "${editId}" 인 도구를 이 줄로 바꾸기]`:'[tools.json에 붙여 넣을 줄]',entry(t)+','].join('\n')}
+function form(){return{name:$('fN').value.trim(),maker:$('fM').value.trim(),courses:editId&&editCourses&&editCourses[0]===$('fC').value?editCourses:[$('fC').value],status:$('fS').value,ai:[...document.querySelectorAll('#ak input:checked')].map(i=>i.value==='기타'?$('fAE').value.trim():i.value).filter(Boolean).join(', '),routes:[...document.querySelectorAll('#rk input:checked')].map(i=>i.value==='기타'?$('fE').value.trim():i.value).filter(Boolean),desc:$('fD').value.trim(),feat:lines($('fF').value),use:lines($('fU').value),link:fixUrl($('fL').value)}}
+function mode(id){editId=id;$('rT').textContent=id?'수정 요청':'도구 등록';$('sb').textContent=id?'수정 요청 보내기':'등록하기';$('msg').textContent=''}
+function setChecks(box,vals,other){let extra=[];box.querySelectorAll('input').forEach(i=>i.checked=false);vals.forEach(v=>{const i=[...box.querySelectorAll('input')].find(x=>x.value===v&&x.value!=='기타');if(i)i.checked=true;else extra.push(v)});const o=box.querySelector('input[value="기타"]');o.checked=extra.length>0;other.value=extra.join(', ');other.hidden=!extra.length}
+function edit(t){$('f').reset();mode(t.id);editCourses=t.courses||[];$('fN').value=t.name;$('fM').value=t.maker;$('fC').value=COURSES.includes(t.courses[0])?t.courses[0]:COURSES[0];$('fS').value=['시제품','개발 중','운영 중'].includes(t.status)?t.status:'시제품';
+ setChecks($('ak'),t.ai.split(',').map(x=>x.trim()).filter(x=>x&&x!=='작성 예정'),$('fAE'));setChecks($('rk'),t.routes,$('fE'));
+ $('fD').value=t.desc;$('fF').value=t.feat.join('\n');$('fU').value=t.use.join('\n');$('fL').value=t.link;$('reg').showModal()}
+async function load(){try{const d=await api('/tools?select=*&order=created_at.asc');ROWS=(d||[]).map(conv);render()}catch(e){ROWS=[];render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. 새로고침해 주세요.'}}
 
 $('fC').innerHTML=COURSES.map(c=>`<option>${c}</option>`).join('');
 const AIS=[['Claude','ai/claude.png'],['ChatGPT','ai/chatgpt.png'],['Gemini','ai/gemini.png'],['Copilot','ai/copilot.png'],['TS AI Mate','TS','#003087'],['Perplexity','ai/perplexity.png'],['AI 미사용','–','#8b929a'],['기타','+','#6b7684']];
@@ -173,12 +180,20 @@ $('q').oninput=e=>{q=e.target.value;render()};
 $('grid').onclick=e=>{const c=e.target.closest('.c');if(c)open(c.dataset.id)};
 $('dX').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('toReg').onclick=()=>{if(editId){$('f').reset();$('fE').hidden=$('fAE').hidden=true}mode(null);$('reg').showModal()};$('rX').onclick=()=>$('reg').close();$('reg').onclick=e=>{if(e.target===$('reg'))$('reg').close()};
-$('f').onsubmit=e=>{e.preventDefault();const t={...form(),id:'u'+Date.now(),ico:'user',mine:true,status:'미리보기'};mine.push(t);save();filt='전부';render();$('reg').close();$('list').scrollIntoView({behavior:'smooth'})};
-$('cp').onclick=async()=>{const t=form();if(!t.name||!t.maker||!t.desc){$('msg').textContent='도구 이름, 만든 교수, 한 줄 소개를 먼저 채워 주세요.';return}
- try{await navigator.clipboard.writeText(sheet(t));$('msg').textContent='등록 신청서를 복사했습니다. 메신저에 붙여 넣어 보내 주세요.'}catch(err){$('msg').textContent='이 환경에서는 복사할 수 없습니다.'}};
+let busy=false;
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const t=form();if(!t.routes.length&&!confirmNoRoute()){return}
+ busy=true;$('sb').disabled=true;$('msg').textContent='보내는 중…';
+ const row={name:t.name,maker:t.maker,status:t.status,courses:t.courses,routes:t.routes,ai:t.ai,descr:t.desc,feat:t.feat,use_steps:t.use,link:t.link,kind:editId?'edit':'new',target_id:editId};
+ try{await api('/tools',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});$('f').reset();$('fE').hidden=$('fAE').hidden=true;$('reg').close();sf='wait';await load();$('cnt').textContent+=editId?' · 수정 요청을 보냈습니다. 관리자 승인 후 반영됩니다.':' · 등록했습니다. 관리자 승인 후 목록에 올라갑니다.';mode(null)}
+ catch(err){$('msg').textContent='보내지 못했습니다. 잠시 후 다시 시도해 주세요. ('+err.message+')'}
+ busy=false;$('sb').disabled=false};
+let warned=false;function confirmNoRoute(){if(warned)return true;warned=true;$('msg').textContent='적용 체험 코스를 고르지 않았습니다. 그대로 보내려면 한 번 더 눌러 주세요.';return false}
 $('clr').onclick=()=>{$('f').reset();$('fE').hidden=true;$('fAE').hidden=true;$('msg').textContent=''};
+$('admB').onclick=()=>{if(adm){adm=null;$('admB').textContent='관리자';return}$('aM').textContent='';$('aP').value='';$('admD').showModal()};
+$('aX').onclick=()=>$('admD').close();
+$('aF').onsubmit=async e=>{e.preventDefault();$('aM').textContent='확인 중…';try{const ok=await rpc('admin_check',{p:$('aP').value});if(ok===true){adm=$('aP').value;$('admD').close();$('admB').textContent='관리자 모드 끄기';sf='wait';render()}else $('aM').textContent='비밀번호가 맞지 않습니다.'}catch(err){$('aM').textContent='확인하지 못했습니다. ('+err.message+')'}};
 $('cnt').textContent='불러오는 중…';
-fetch('tools.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{BASE=Array.isArray(d)?d:[];render()}).catch(()=>{render();$('cnt').textContent='도구 목록을 불러오지 못했습니다. 새로고침해 주세요.'});
+load();
 }
 </script>
 </body></html>
